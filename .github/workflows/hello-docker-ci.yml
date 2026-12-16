@@ -17,10 +17,15 @@ on:
 
 permissions:
   contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/hello-docker
 
 jobs:
   build-and-test:
-    name: Build and test Spring Boot application
+    name: Build, test and publish Spring Boot image
     runs-on: ubuntu-latest
 
     defaults:
@@ -42,9 +47,26 @@ jobs:
       - name: Build and run tests
         run: ./mvnw -B clean verify
 
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Build Docker image
-        run: docker build -t hello-docker:${{ github.sha }} .
+        run: |
+          docker build \
+            -t "$IMAGE_NAME:latest" \
+            -t "$IMAGE_NAME:$GITHUB_SHA" .
 
       - name: Verify Docker image
-        run: docker image inspect hello-docker:${{ github.sha }}
+        run: docker image inspect "$IMAGE_NAME:$GITHUB_SHA"
+
+      - name: Push Docker image to GHCR
+        if: github.event_name == 'push'
+        run: |
+          docker push "$IMAGE_NAME:latest"
+          docker push "$IMAGE_NAME:$GITHUB_SHA"
 
