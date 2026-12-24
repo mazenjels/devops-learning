@@ -11,10 +11,6 @@ import jakarta.validation.constraints.Size;
 
 public class CustomerRequest {
 
-    @NotBlank(message = "Customer code is required")
-    @Size(max = 30)
-    private String customerCode;
-
     @NotBlank(message = "First name is required")
     @Size(max = 100)
     private String firstName;
@@ -46,13 +42,7 @@ public class CustomerRequest {
     @NotNull(message = "Customer type is required")
     private CustomerType customerType;
 
-	public String getCustomerCode() {
-		return customerCode;
-	}
 
-	public void setCustomerCode(String customerCode) {
-		this.customerCode = customerCode;
-	}
 
 	public String getFirstName() {
 		return firstName;

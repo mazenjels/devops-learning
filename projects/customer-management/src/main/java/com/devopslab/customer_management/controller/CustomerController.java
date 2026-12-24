@@ -4,6 +4,10 @@ package com.devopslab.customer_management.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,10 +18,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.devopslab.customer_management.dto.CustomerRequest;
 import com.devopslab.customer_management.dto.CustomerResponse;
+import com.devopslab.customer_management.dto.CustomerValidationResponse;
+import com.devopslab.customer_management.entity.CustomerStatus;
+import com.devopslab.customer_management.entity.CustomerType;
 import com.devopslab.customer_management.service.CustomerService;
 
 import jakarta.validation.Valid;
@@ -32,11 +40,16 @@ public class CustomerController {
         this.customerService = customerService;
     }
 
-    // GET: Retrieve all customers
     @GetMapping
-    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+    public Page<CustomerResponse> getAllCustomers(
+            @PageableDefault(
+                    page = 0,
+                    size = 10,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable) {
 
-        return ResponseEntity.ok(customerService.getAllCustomers());
+        return customerService.getAllCustomers(pageable);
     }
 
     // GET: Retrieve customer by UUID
@@ -85,6 +98,33 @@ public class CustomerController {
 
         return ResponseEntity.ok(
                 customerService.activateCustomer(id)
+        );
+    }
+    
+    @PatchMapping("/{id}/validate")
+    public CustomerValidationResponse validateCustomer(
+            @PathVariable UUID id) {
+
+        return customerService.validateCustomer(id);
+    }
+    
+    @GetMapping("/search")
+    public Page<CustomerResponse> searchCustomers(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) CustomerStatus status,
+            @RequestParam(required = false) CustomerType customerType,
+            @PageableDefault(
+                    page = 0,
+                    size = 10,
+                    sort = "createdAt",
+                    direction = Sort.Direction.DESC
+            ) Pageable pageable) {
+
+        return customerService.searchCustomers(
+                keyword,
+                status,
+                customerType,
+                pageable
         );
     }
 }
